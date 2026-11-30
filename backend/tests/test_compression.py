@@ -580,3 +580,98 @@ class TestIsolation:
         resp = await client.get("/compression/sessions", headers=admin_auth_headers)
         assert resp.status_code == 200
         assert resp.json()["total"] == 0
+
+
+class TestCompressDirect:
+    """Tests for the direct text compression endpoint /compression/compress."""
+
+    @pytest.mark.asyncio
+    async def test_compress_endpoint_basic(self, client: AsyncClient, auth_headers: dict):
+        """Test basic compression endpoint functionality."""
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "This is a test sentence for compression that should demonstrate the endpoint working correctly.",
+                "mode": "compress",
+                "provider": "openai",
+                "model": "gpt-4",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        # Verify required fields are present
+        assert "compressed_text" in data
+        assert "input_tokens" in data
+        assert "output_tokens" in data
+        assert "compressed_tokens" in data
+        assert "recovered_tokens" in data
+        assert "savings" in data
+        assert "mcp_reference" in data
+        assert "provider" in data
+        assert "model" in data
+
+    @pytest.mark.asyncio
+    async def test_compress_endpoint_summarize_mode(self, client: AsyncClient, auth_headers: dict):
+        """Test compression endpoint with summarize mode."""
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "This is a test sentence for compression with summarize mode. It should produce a shorter summary.",
+                "mode": "summarize",
+                "provider": "anthropic",
+                "model": "claude-3",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "compressed_text" in data
+
+    @pytest.mark.asyncio
+    async def test_compress_endpoint_off_mode(self, client: AsyncClient, auth_headers: dict):
+        """Test compression endpoint with off mode (pass-through)."""
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "This text should pass through unchanged in off mode.",
+                "mode": "off",
+                "provider": "openai",
+                "model": "gpt-4",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "compressed_text" in data
+
+    @pytest.mark.asyncio
+    async def test_compress_endpoint_missing_text(self, client: AsyncClient, auth_headers: dict):
+        """Test compression endpoint with missing text field."""
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "mode": "compress",
+                "provider": "openai",
+                "model": "gpt-4",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 400
+        assert "Missing required field" in resp.json()["detail"]
+
+    @pytest.mark.asyncio
+    async def test_compress_endpoint_invalid_mode(self, client: AsyncClient, auth_headers: dict):
+        """Test compression endpoint with invalid mode."""
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "Test text for invalid mode.",
+                "mode": "invalid_mode",
+                "provider": "openai",
+                "model": "gpt-4",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 400
+        assert "Invalid mode" in resp.json()["detail"]
