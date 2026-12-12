@@ -675,3 +675,31 @@ class TestCompressDirect:
         )
         assert resp.status_code == 400
         assert "Invalid mode" in resp.json()["detail"]
+
+@pytest.mark.asyncio
+async def test_compress_endpoint_empty_text(client: AsyncClient, auth_headers: dict):
+    """Test compression endpoint with empty string text."""
+    resp = await client.post(
+        "/compression/compress",
+        json={
+            "text": "",
+            "mode": "compress",
+            "provider": "openai",
+            "model": "gpt-4",
+        },
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    # Empty string should be accepted and return a valid result
+    assert "compressed_text" in data
+    assert "input_tokens" in data
+    assert "output_tokens" in data
+    assert "compressed_tokens" in data
+    assert "recovered_tokens" in data
+    assert "savings" in data
+    assert "mcp_reference" in data
+    assert data["compressed_text"] == ""
+    assert data["savings"] == 0
+    assert data["mcp_reference"] is None
+    assert data["input_tokens"] >= 0  # Empty string has 0 tokens
