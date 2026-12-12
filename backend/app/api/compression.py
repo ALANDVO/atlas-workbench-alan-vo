@@ -409,7 +409,7 @@ async def compress_text_direct(
     Returns compression result with token counts and MCP reference.
     """
     text = data.get("text")
-    if not text:
+    if text is None:
         raise HTTPException(status_code=400, detail="Missing required field: text")
     
     mode = data.get("mode", "compress")
