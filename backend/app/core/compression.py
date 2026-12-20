@@ -23,6 +23,13 @@ class CompressionResult:
     mcp_reference: Optional[str] = None
 
 
+# Module-level constant for filler words (used by _compress)
+FILLER_WORDS = {
+    "actually", "basically", "literally", "really", "very", "quite",
+    "somewhat", "rather", "fairly", "pretty", "simply", "just",
+    "merely", "only", "even", "still", "yet", "already",
+}
+
 def estimate_tokens(text: str) -> int:
     """
     Estimate token count for text.
@@ -145,13 +152,8 @@ def _compress(text: str) -> str:
         result = re.sub(pattern, replacement, result, flags=re.IGNORECASE)
 
     # Remove filler words (deterministic list)
-    filler_words = {
-        'actually', 'basically', 'literally', 'really', 'very', 'quite',
-        'somewhat', 'rather', 'fairly', 'pretty', 'simply', 'just',
-        'merely', 'only', 'even', 'still', 'yet', 'already',
-    }
     words = result.split()
-    filtered = [w for w in words if w.lower() not in filler_words]
+    filtered = [w for w in words if w.lower() not in FILLER_WORDS]
     result = ' '.join(filtered)
 
     # Collapse multiple spaces
