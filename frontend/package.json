@@ -1,6 +1,6 @@
 {
   "name": "atlas-workbench-frontend",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Token compression proxy dashboard for AI coding agents",
   "type": "module",
   "scripts": {
