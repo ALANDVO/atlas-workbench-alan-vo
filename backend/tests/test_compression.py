@@ -676,6 +676,54 @@ class TestCompressDirect:
         assert resp.status_code == 400
         assert "Invalid mode" in resp.json()["detail"]
 
+    @pytest.mark.asyncio
+    async def test_compress_endpoint_case_insensitive_mode(self, client: AsyncClient, auth_headers: dict):
+        """Test compression endpoint accepts case-insensitive modes."""
+        # Test uppercase mode
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "This is a test sentence for compression.",
+                "mode": "COMPRESS",
+                "provider": "openai",
+                "model": "gpt-4",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "compressed_text" in data
+
+        # Test mixed case mode
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "This is a test sentence for compression.",
+                "mode": "SumMarize",
+                "provider": "anthropic",
+                "model": "claude-3",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "compressed_text" in data
+
+        # Test lowercase off mode
+        resp = await client.post(
+            "/compression/compress",
+            json={
+                "text": "This text should pass through.",
+                "mode": "off",
+                "provider": "openai",
+                "model": "gpt-4",
+            },
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "compressed_text" in data
+
 @pytest.mark.asyncio
 async def test_compress_endpoint_empty_text(client: AsyncClient, auth_headers: dict):
     """Test compression endpoint with empty string text."""
