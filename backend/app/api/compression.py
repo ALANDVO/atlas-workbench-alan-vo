@@ -413,6 +413,7 @@ async def compress_text_direct(
         raise HTTPException(status_code=400, detail="Missing required field: text")
     
     mode = data.get("mode", "compress")
+    mode = mode.lower() if mode else "compress"
     if mode not in ("compress", "summarize", "off"):
         raise HTTPException(status_code=400, detail="Invalid mode")
     

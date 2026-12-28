@@ -1,6 +1,17 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.10.0 — work-in-progress checkpoint
+## 1.10.1 — case-insensitive mode validation
+
+- Improved mode parameter handling in `backend/app/api/compression.py`:
+  - Mode validation now accepts case-insensitive values ("COMPRESS", "compress", "Summarize", etc.)
+  - Enhanced robustness for client requests
+
+
 
 Partial code published for continued development. Known issues: STATUS.md.
 
